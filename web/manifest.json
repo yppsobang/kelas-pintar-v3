@@ -1,0 +1,32 @@
+{
+  "name": "Kelas Pintar v3 — Ruang Belajar Sekolah",
+  "short_name": "Kelas Pintar",
+  "description": "Ruang belajar sekolah: materi, tugas, kuis CBT, LKPD, absensi, forum diskusi, buku paket, dan analitik belajar.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F6F8F7",
+  "theme_color": "#0D6E6E",
+  "lang": "id",
+  "dir": "ltr",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

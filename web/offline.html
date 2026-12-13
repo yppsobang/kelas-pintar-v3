@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0D6E6E">
+  <title>Sedang Offline — Kelas Pintar</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #F6F8F7;
+      color: #16201D;
+      padding: 20px;
+    }
+    .box {
+      max-width: 400px;
+      background: #FFFFFF;
+      border: 1px solid #DCE3E0;
+      border-radius: 14px;
+      padding: 28px 24px;
+      text-align: center;
+    }
+    h1 { font-size: 20px; margin: 12px 0 8px; }
+    p { font-size: 14px; color: #5A6B65; margin: 0 0 18px; line-height: 1.5; }
+    button {
+      background: #0D6E6E;
+      color: #fff;
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 18px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div style="font-size:40px">📡</div>
+    <h1>Koneksi Internet Terputus</h1>
+    <p>Halaman ini belum tersimpan di memori perangkat. Periksa jaringan Anda lalu muat ulang.</p>
+    <button onclick="location.reload()">Coba Lagi</button>
+  </div>
+</body>
+</html>
