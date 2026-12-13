@@ -1,0 +1,28 @@
+name: Deploy Kelas Pintar to Cloudflare Workers
+
+# Dijalankan manual dari tab Actions. Butuh secret CLOUDFLARE_API_TOKEN dan CLOUDFLARE_ACCOUNT_ID.
+# (Alternatif tanpa secret: hubungkan repo lewat dasbor Cloudflare > Workers Builds. Lihat DEPLOY-CLOUDFLARE.md)
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Deploy dengan Wrangler
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          KP_API_URL: ${{ vars.KP_API_URL }}
+        run: |
+          if [ -n "$KP_API_URL" ]; then
+            npx --yes wrangler@4 deploy --var "KP_API_URL:$KP_API_URL"
+          else
+            npx --yes wrangler@4 deploy
+          fi

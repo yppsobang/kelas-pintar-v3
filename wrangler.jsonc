@@ -1,0 +1,21 @@
+// Konfigurasi Cloudflare Workers untuk Kelas Pintar v3
+// Deploy: npx wrangler deploy   (lihat DEPLOY-CLOUDFLARE.md)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kelas-pintar",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-10-01",
+  "assets": {
+    "directory": "./web",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // Hanya config.js yang lewat Worker; aset lain disajikan langsung (gratis, tidak dihitung kuota request Worker)
+    "run_worker_first": ["/js/config.js"]
+  },
+  "observability": { "enabled": true },
+  // Variabel KP_API_URL (URL Web App Apps Script, berakhiran /exec) diatur di dasbor:
+  // Workers & Pages > kelas-pintar > Settings > Variables and Secrets.
+  // keep_vars = deploy berikutnya tidak menghapus variabel yang diisi lewat dasbor.
+  // Tanpa KP_API_URL, aplikasi memakai web/js/config.js apa adanya (Mode Demo tetap jalan).
+  "keep_vars": true
+}

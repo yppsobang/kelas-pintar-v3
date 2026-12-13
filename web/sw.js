@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kp3-static-v2';
+const CACHE_NAME = 'kp3-static-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -13,10 +13,21 @@ const ASSETS = [
   './icons/icon-maskable.png'
 ];
 
+// Beberapa hosting (mis. Cloudflare) mengalihkan /index.html -> /. Respons hasil redirect
+// tidak boleh dipakai untuk navigasi, jadi simpan salinan bersihnya.
+const clean = res => res && res.redirected
+  ? res.blob().then(b => new Response(b, { status: res.status, statusText: res.statusText, headers: res.headers }))
+  : Promise.resolve(res);
+
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(ASSETS))
+      .then(cache => Promise.all(ASSETS.map(u =>
+        fetch(u, { cache: 'reload' }).then(clean).then(res => {
+          if (!res.ok) throw new Error('Gagal cache ' + u);
+          return cache.put(u, res);
+        })
+      )))
       .then(() => self.skipWaiting())
   );
 });
@@ -40,11 +51,10 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(req)
         .then(res => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then(c => c.put(req, clone));
+          if (res.ok && !res.redirected) { const clone = res.clone(); caches.open(CACHE_NAME).then(c => c.put(req, clone)); }
           return res;
         })
-        .catch(() => caches.match('./index.html').then(r => r || caches.match('./offline.html')))
+        .catch(() => caches.match('./').then(r => r || caches.match('./index.html')).then(r => r || caches.match('./offline.html')))
     );
     return;
   }

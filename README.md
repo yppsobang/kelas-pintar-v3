@@ -44,6 +44,10 @@ Browser siswa/guru (PWA + Offline Cache + Retry Queue)
 
 > Akun GitHub gratis hanya bisa memakai Pages untuk repositori **publik**. `config.js` hanya berisi URL Web App (bukan rahasia), aman untuk repo publik.
 
+## Alternatif: Cloudflare Workers (gratis, server dekat Indonesia)
+
+Repo ini juga siap dideploy ke Cloudflare Workers (`wrangler.jsonc`, `worker/index.js`). Panduan lengkap ada di [DEPLOY-CLOUDFLARE.md](DEPLOY-CLOUDFLARE.md).
+
 ## Saran pengembangan & hosting
 
 Lihat [SARAN-PENGEMBANGAN.md](SARAN-PENGEMBANGAN.md) untuk daftar perbaikan, ide fitur, dan perbandingan hosting gratis untuk ±150 pengguna.
