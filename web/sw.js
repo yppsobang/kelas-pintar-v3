@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kp3-static-v1';
+const CACHE_NAME = 'kp3-static-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -45,6 +45,19 @@ self.addEventListener('fetch', event => {
           return res;
         })
         .catch(() => caches.match('./index.html').then(r => r || caches.match('./offline.html')))
+    );
+    return;
+  }
+
+  // Kode aplikasi (JS/CSS/JSON): utamakan jaringan agar pembaruan langsung terpakai, cache sebagai cadangan offline
+  if (/\.(js|css|json)$/.test(url.pathname)) {
+    event.respondWith(
+      fetch(req)
+        .then(res => {
+          if (res && res.ok) { const clone = res.clone(); caches.open(CACHE_NAME).then(c => c.put(req, clone)); }
+          return res;
+        })
+        .catch(() => caches.match(req))
     );
     return;
   }

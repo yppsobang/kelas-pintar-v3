@@ -147,6 +147,27 @@ function sure(msg, label) {
 const head = t => `<div class="hd"><h3 style="margin:0">${t}</h3><button class="x" onclick="closeM()" aria-label="Tutup">✕</button></div>`;
 const av = n => `<div class="av" style="background:${COL[[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % COL.length]}">${E(String(n).trim().charAt(0).toUpperCase())}</div>`;
 
+const TI = { materi: '📘', tugas: '📝', kuis: '🧠', lkpd: '🧩', pengumuman: '📢' };
+const tIcon = t => `<div class="ti ti-${E(t)}">${TI[t] || '📄'}</div>`;
+const empty = (ic, msg) => `<div class="empty"><span class="ei">${ic}</span>${msg}</div>`;
+function fab(label, fn) {
+  const old = document.getElementById('fab'); if (old) old.remove();
+  if (!label) return;
+  const b = document.createElement('button');
+  b.id = 'fab'; b.className = 'fab'; b.innerHTML = label; b.onclick = fn;
+  $('#app').appendChild(b);
+}
+function nick(n) { const w = String(n || '').split(',')[0].trim().split(/\s+/); return /^(pak|bu|ibu|bapak|bpk)\.?$/i.test(w[0]) && w[1] ? w[0] + ' ' + w[1] : w[0]; }
+function greet() { const h = new Date().getHours(); return h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam'; }
+function quickNew() {
+  run(async () => {
+    const l = await loadM();
+    if (l.length === 1) return openM(l[0].id, 'new');
+    go('mapel'); toast(l.length ? 'Pilih mata pelajaran, lalu tekan ＋ Buat' : 'Belum ada mapel. Tambahkan mapel dulu.');
+  });
+}
+function goAdmin(t) { AT = t; go('admin'); }
+
 /* ---------- API client + Offline Cache ---------- */
 function cacheKey(a, p) {
   const uid = (S.me && S.me.id) || 'anon';
@@ -271,26 +292,29 @@ function render() { S.me ? main() : loginView(); }
 function loginView() {
   LT = 1;
   const isDark = document.documentElement.classList.contains('dark');
-  $('#app').innerHTML = `<div class="login"><div class="card">
-    <div style="display:flex;justify-content:flex-end"><button id="thmBtn" class="iconbtn" onclick="toggleTheme()" title="Ganti tema">${isDark ? '☀️' : '🌙'}</button></div>
-    <div style="text-align:center">
-      <div class="mark" style="margin:auto;width:52px;height:52px;font-size:24px">🎓</div>
-      <h1>Kelas Pintar v3</h1>
-      <p class="mu" style="margin:0 0 16px">Ruang belajar sekolah terpadu</p>
+  $('#app').innerHTML = `<div class="auth">
+    <div class="auth-hero">
+      <button id="thmBtn" class="iconbtn" onclick="toggleTheme()" title="Ganti tema" aria-label="Ganti tema">${isDark ? '☀️' : '🌙'}</button>
+      <div class="mark">🎓</div>
+      <h1>Kelas Pintar</h1>
+      <p>Belajar, tugas, kuis & absensi dalam satu genggaman</p>
     </div>
-    <div class="seg"><button id="t1" class="on" onclick="lt(1)">Siswa</button><button id="t2" onclick="lt(2)">Guru / Admin</button></div>
-    <div id="f1"><label class="f">NISN</label><input id="nisn" inputmode="numeric" autocomplete="off" placeholder="Contoh: 0011223344"><label class="f">Tanggal lahir</label><input id="lhr" type="date"></div>
-    <div id="f2" hidden><label class="f">Username</label><input id="usr" autocapitalize="none" autocomplete="username" placeholder="Username guru/admin"><label class="f">Password</label><input id="pw" type="password" autocomplete="current-password"></div>
-    <button class="btn pri blk" onclick="doLogin()">Masuk</button>
-    <div class="demo-box">
-      <small style="display:block;margin-bottom:8px;text-align:center">${HAS_API ? 'Ingin mencoba fitur tanpa login akun sekolah?' : 'Backend Apps Script belum diset — gunakan Mode Simulasi Lokal:'}</small>
-      <div class="row" style="margin:0;justify-content:center">
-        <button class="btn sm" onclick="demoLogin('siswa')">Demo Siswa</button>
-        <button class="btn sm" onclick="demoLogin('guru')">Demo Guru</button>
-        <button class="btn sm" onclick="demoLogin('admin')">Demo Admin</button>
+    <div class="login"><div class="card">
+      <div class="tog" role="tablist"><button id="t1" class="on" onclick="lt(1)">🧑‍🎓 Siswa</button><button id="t2" onclick="lt(2)">👩‍🏫 Guru / Admin</button></div>
+      <div id="f1"><label class="f">NISN</label><input id="nisn" inputmode="numeric" autocomplete="off" placeholder="Contoh: 0011223344"><label class="f">Tanggal lahir</label><input id="lhr" type="date"></div>
+      <div id="f2" hidden><label class="f">Username</label><input id="usr" autocapitalize="none" autocomplete="username" placeholder="Username guru/admin"><label class="f">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="••••••"></div>
+      <button class="btn pri blk" style="min-height:50px;font-size:15px" onclick="doLogin()">Masuk →</button>
+      <div class="demo-box">
+        <small style="display:block;margin-bottom:10px;text-align:center">${HAS_API ? 'Ingin mencoba tanpa akun sekolah?' : 'Backend belum diset — coba Mode Demo lokal:'}</small>
+        <div class="demo-grid">
+          <button onclick="demoLogin('siswa')"><i>🧑‍🎓</i>Demo Siswa</button>
+          <button onclick="demoLogin('guru')"><i>👩‍🏫</i>Demo Guru</button>
+          <button onclick="demoLogin('admin')"><i>🛠️</i>Demo Admin</button>
+        </div>
       </div>
-    </div>
-  </div></div>`;
+    </div></div>
+    <div class="feat"><span>📝 Kuis CBT</span><span>📋 Absensi</span><span>💬 Diskusi</span><span>📈 Analitik</span><span>📶 Bisa offline</span></div>
+  </div>`;
   document.onkeydown = e => { if (e.key === 'Enter' && !S.me && $('#f1')) doLogin(); };
 }
 function lt(n) { LT = n; $('#f1').hidden = n !== 1; $('#f2').hidden = n !== 2; $('#t1').className = n == 1 ? 'on' : ''; $('#t2').className = n == 2 ? 'on' : ''; }
@@ -317,7 +341,7 @@ function main() {
   const t = [
     ['home', '🏠', 'Beranda'],
     ['mapel', '📚', 'Mapel'],
-    ['analitik', '📈', 'Analitik'],
+    ['analitik', '📈', m.role === 'siswa' ? 'Nilai' : 'Analitik'],
     ['buku', '📖', 'Buku']
   ];
   if (m.role === 'admin') t.push(['admin', '⚙️', 'Admin']);
@@ -328,12 +352,13 @@ function main() {
   $('#app').innerHTML = `<div class="top">
     <div class="brand"><div class="mark">🎓</div><div>Kelas Pintar${m.sekolah ? `<small>${E(m.sekolah)}</small>` : ''}</div></div>
     <div class="sp"></div>
-    <button id="pwaBtn" class="btn sm" onclick="installPWA()" ${deferredInstall ? '' : 'hidden'}>⬇ Pasang</button>
+    <button id="pwaBtn" class="iconbtn" onclick="installPWA()" title="Pasang aplikasi" aria-label="Pasang aplikasi" ${deferredInstall ? '' : 'hidden'}>📲</button>
     <button id="thmBtn" class="iconbtn" onclick="toggleTheme()" title="Ganti tema">${isDark ? '☀️' : '🌙'}</button>
     <div class="who"><b>${E(m.nama)}</b><small>${rl}${m.kelas ? ' · ' + E(m.kelas) : ''}</small></div>
+    <button class="me-btn" onclick="go('akun')" title="Akun" aria-label="Akun">${av(m.nama)}</button>
   </div>
   <div class="shell">
-    <nav>${t.map(x => `<button class="${V == x[0] || (V == 'm' && x[0] == 'mapel') ? 'on' : ''}" onclick="go('${x[0]}')"><i>${x[1]}</i><span>${x[2]}</span>${x[0] === 'home' && D.todoCount > 0 ? `<span class="nbadge">${D.todoCount}</span>` : ''}</button>`).join('')}</nav>
+    <nav aria-label="Menu utama">${t.map(x => `<button class="${V == x[0] || (V == 'm' && x[0] == 'mapel') ? 'on' : ''}" onclick="go('${x[0]}')" ${V == x[0] ? 'aria-current="page"' : ''}><i>${x[1]}</i><span>${x[2]}</span>${x[0] === 'home' && D.todoCount > 0 ? `<span class="nbadge">${D.todoCount}</span>` : ''}</button>`).join('')}</nav>
     <main id="v"></main>
   </div>`;
   ({ home: vHome, mapel: vMapel, analitik: vAnalitik, buku: vBuku, admin: vAdmin, akun: vAkun, m: vM })[V]();
@@ -369,35 +394,58 @@ function deadlineBadge(dlStr, done) {
   if (!dlStr) return '';
   const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
   const diffMs = new Date(dlStr.replace(' ', 'T')) - Date.now();
+  const d = new Date(dlStr.replace(' ', 'T'));
+  const pretty = isNaN(d) ? dlStr : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ' + String(dlStr).slice(11, 16);
   if (done) return `<span class="tag ok">✔ Tuntas</span>`;
-  if (diffMs < 0) return `<span class="tag err">⏰ Lewat Tenggat (${E(dlStr)})</span>`;
-  if (diffMs < 86400000) return `<span class="tag warn">⚡ Tenggat Segera (${E(dlStr)})</span>`;
-  return `<span class="tag">📅 Batas ${E(dlStr)}</span>`;
+  if (diffMs < 0) return `<span class="tag err" title="${E(dlStr)}">⏰ Lewat ${E(pretty)}</span>`;
+  if (diffMs < 86400000) return `<span class="tag warn" title="${E(dlStr)}">⚡ Segera · ${E(pretty)}</span>`;
+  return `<span class="tag" title="${E(dlStr)}">📅 ${E(pretty)}</span>`;
 }
 
+function feedCard(x) {
+  return `<div class="card cl fi" onclick="openM('${x.mapel}')">${tIcon(x.tipe)}<div>
+    <b>${E(x.judul)}</b><small>${E(x.mn)} · ${E(x.dibuat)}</small>
+    <div class="meta"><span class="tag">${E(x.tipe)}</span>${x.durasi ? `<span class="tag">⏱ ${x.durasi} mnt</span>` : ''}${deadlineBadge(x.deadline, x.done)}</div>
+  </div></div>`;
+}
 function vHome() {
   $('#v').innerHTML = sk(4);
   run(async () => {
     const [st, f] = await Promise.all([call('stat'), call('feed')]), r = S.me.role;
     if (r === 'siswa') {
+      const prev = D.todoCount;
       D.todoCount = st.todo || 0;
       if (st.absenBuka > 0) notifyBrowser('Absensi Dibuka', `Ada ${st.absenBuka} sesi absensi yang sedang dibuka.`);
+      if (prev !== D.todoCount && V === 'home') { const nb = document.querySelector('nav button'); if (nb) { const o = nb.querySelector('.nbadge'); if (o) o.remove(); if (D.todoCount > 0) nb.insertAdjacentHTML('beforeend', `<span class="nbadge">${D.todoCount}</span>`); } }
     }
     const c = r === 'siswa'
-      ? [['Mapel', st.mapel], ['Tugas belum dikerjakan', st.todo, st.todo > 0], ['Rata-rata nilai', st.avg], ['Absensi dibuka', st.absenBuka || 0, st.absenBuka > 0]]
+      ? [['📚', 'Mapel', st.mapel], ['📝', 'Tugas belum dikerjakan', st.todo, st.todo > 0], ['⭐', 'Rata-rata nilai', st.avg], ['📋', 'Absensi dibuka', st.absenBuka || 0, st.absenBuka > 0]]
       : r === 'guru'
-        ? [['Mapel', st.mapel], ['Postingan', st.post], ['Perlu dinilai', st.nilai, st.nilai > 0], ['Pertanyaan baru', st.tanya, st.tanya > 0]]
-        : [['Siswa', st.siswa], ['Guru', st.guru], ['Kelas', st.kelas], ['Mapel', st.mapel]];
+        ? [['📚', 'Mapel', st.mapel], ['🗂️', 'Postingan', st.post], ['✅', 'Perlu dinilai', st.nilai, st.nilai > 0], ['❓', 'Pertanyaan baru', st.tanya, st.tanya > 0]]
+        : [['🧑‍🎓', 'Siswa', st.siswa], ['👩‍🏫', 'Guru', st.guru], ['🏫', 'Kelas', st.kelas], ['📚', 'Mapel', st.mapel]];
+    const qa = r === 'siswa'
+      ? [['📚', 'Mapel', "go('mapel')"], ['📈', 'Nilai', "go('analitik')"], ['📖', 'Buku', "go('buku')"], ['👤', 'Akun', "go('akun')"]]
+      : r === 'guru'
+        ? [['➕', 'Buat', 'quickNew()'], ['📚', 'Mapel', "go('mapel')"], ['📈', 'Analitik', "go('analitik')"], ['📖', 'Buku', "go('buku')"]]
+        : [['🏫', 'Kelas', "goAdmin('kelas')"], ['👥', 'Pengguna', "goAdmin('user')"], ['📚', 'Mapel', "goAdmin('mapel')"], ['⚙️', 'Atur', "goAdmin('cfg')"]];
+    const tgl = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
+    const todo = r === 'siswa' ? f.filter(x => NL.includes(x.tipe) && !x.done)
+      .sort((a, b) => (a.deadline || '9999') < (b.deadline || '9999') ? -1 : 1) : [];
+    const rl = { admin: 'Admin', guru: 'Guru', siswa: 'Siswa' }[r];
 
-    $('#v').innerHTML = `<h2>Halo, ${E(S.me.nama.split(' ')[0])}</h2>
-      <p class="lead">Ringkasan aktivitas belajar hari ini</p>
-      <div class="stats">${c.map(x => `<div class="stat ${x[2] ? 'hot' : ''}"><b>${E(x[1])}</b><span>${x[0]}</span></div>`).join('')}</div>
-      ${r === 'siswa' && st.absenBuka > 0 ? `<div class="note">📋 Ada <b>${st.absenBuka} sesi absensi</b> yang sedang dibuka. Buka mata pelajaran lalu masuk ke tab <b>Absensi</b> untuk check-in.</div>` : ''}
-      <h3>Terbaru</h3>` +
-      (f.length ? f.map(x => `<div class="card cl" onclick="openM('${x.mapel}')">
-        <div class="row" style="margin:0 0 4px"><span class="tag">${E(x.tipe)}</span>${x.durasi ? `<span class="tag">⏱ ${x.durasi} mnt</span>` : ''}${deadlineBadge(x.deadline, x.done)}</div>
-        <b>${E(x.judul)}</b><br><small>${E(x.mn)} · ${E(x.dibuat)}</small>
-      </div>`).join('') : '<div class="empty">Belum ada postingan terbaru.</div>');
+    $('#v').innerHTML = `<section class="hero">
+        <div class="hi">${greet()} 👋</div>
+        <h2>${E(nick(S.me.nama))}</h2>
+        <p>${E(tgl)}</p>
+        <div class="chipline"><span>${rl}${S.me.kelas ? ' · Kelas ' + E(S.me.kelas) : ''}</span>${ST.demo() ? '<span>Mode Demo</span>' : ''}</div>
+        <div class="qa-grid">${qa.map(q => `<button class="qa" onclick="${q[2]}"><i>${q[0]}</i>${q[1]}</button>`).join('')}</div>
+      </section>
+      <div class="stats">${c.map(x => `<div class="stat ${x[3] ? 'hot' : ''}"><div class="si">${x[0]}</div><b>${E(x[2])}</b><span>${x[1]}</span></div>`).join('')}</div>
+      ${r === 'siswa' && st.absenBuka > 0 ? `<div class="note cl" onclick="go('mapel')">📋 Ada <b>${st.absenBuka} sesi absensi</b> dibuka. Buka mapel → tab <b>Absensi</b> untuk check-in.</div>` : ''}
+      ${r === 'guru' && st.nilai > 0 ? `<div class="note cl" onclick="go('mapel')">✅ <b>${st.nilai} pengumpulan</b> menunggu dinilai.</div>` : ''}
+      ${todo.length ? `<div class="sec"><h3>Perlu dikerjakan</h3><span class="cnt">${todo.length}</span></div><div class="hscroll">${todo.map(feedCard).join('')}</div>` : ''}
+      <div class="sec"><h3>Terbaru</h3>${f.length ? `<span class="cnt">${f.length}</span>` : ''}</div>` +
+      (f.length ? f.map(feedCard).join('') : empty('🗒️', 'Belum ada postingan terbaru.'));
   });
 }
 
@@ -469,7 +517,7 @@ function vMapel() {
   run(async () => {
     const l = await loadM(), g = S.me.role !== 'siswa';
     $('#v').innerHTML = `<div class="row"><div><h2>Mata Pelajaran</h2></div><div class="sp"></div>${g ? '<button class="btn pri" onclick="mapelForm()">＋ Mapel</button>' : ''}</div>` +
-      (l.length ? `<div class="grid">${l.map(x => `<div class="card cl mrow" onclick="openM('${x.id}')">${av(x.nama)}<div><b>${E(x.nama)}</b><br><small>Kelas ${E(x.kelas)} · ${E(x.gn)}</small></div></div>`).join('')}</div>` : '<div class="empty">Belum ada mapel.</div>');
+      (l.length ? `<div class="grid">${l.map(x => `<div class="card cl mrow" onclick="openM('${x.id}')">${av(x.nama)}<div style="flex:1"><b>${E(x.nama)}</b><br><small>Kelas ${E(x.kelas)} · ${E(x.gn)}</small></div><span class="mu" aria-hidden="true">›</span></div>`).join('')}</div>` : empty('📚', 'Belum ada mapel.'));
   });
 }
 function mapelForm() {
@@ -490,11 +538,14 @@ function addMapel() {
 function vM() {
   RT++;
   const m = S.m, g = S.me.role !== 'siswa';
-  const T = [['post', 'Materi & Tugas'], ['absen', 'Absensi'], ['forum', 'Diskusi Kelas'], ['qa', 'Tanya Guru']].concat(g ? [['new', 'Buat'], ['nilai', 'Rekap Nilai']] : []);
-  $('#v').innerHTML = `<button class="btn sm" onclick="go('mapel')">← Mapel</button>
-    <div class="mrow" style="margin:12px 0">${av(m.nama)}<div><h2 style="margin:0">${E(m.nama)}</h2><small>Kelas ${E(m.kelas)} · ${E(m.gn)}</small></div></div>
-    <div class="seg">${T.map(t => `<button class="${MT == t[0] ? 'on' : ''}" onclick="MT='${t[0]}';vM()">${t[1]}</button>`).join('')}</div>
+  const T = [['post', '📚 Materi & Tugas'], ['absen', '📋 Absensi'], ['forum', '💬 Diskusi'], ['qa', '❓ Tanya Guru']].concat(g ? [['new', '➕ Buat'], ['nilai', '📊 Rekap Nilai']] : []);
+  const mc = COL[[...String(m.nama)].reduce((a, c) => a + c.charCodeAt(0), 0) % COL.length];
+  $('#v').innerHTML = `<button class="btn sm ghost" onclick="go('mapel')">‹ Semua mapel</button>
+    <div class="mhead" style="--mc:${mc}">${av(m.nama)}<div><h2>${E(m.nama)}</h2><small>Kelas ${E(String(m.kelas).split(',').join(', '))} · ${E(m.gn)}</small></div></div>
+    <div class="seg stick" role="tablist">${T.map(t => `<button class="${MT == t[0] ? 'on' : ''}" onclick="MT='${t[0]}';vM();this.scrollIntoView({inline:'center',block:'nearest'})">${t[1]}</button>`).join('')}</div>
     <div id="mc">${sk(2)}</div>`;
+  fab(g && MT !== 'new' ? '<i>＋</i> Buat' : '', () => { MT = 'new'; vM(); });
+  const on = document.querySelector('.seg.stick .on'); if (on && on.scrollIntoView) on.scrollIntoView({ inline: 'center', block: 'nearest' });
   ({ post: tPost, absen: tAbsen, forum: tForum, qa: tQA, new: tNew, nilai: tNilai })[MT]();
 }
 
@@ -526,26 +577,28 @@ function putFile(url, f, mime) {
 function tPost() {
   run(async () => {
     const l = D.posts = await call('postList', { mapel: S.m.id });
-    $('#mc').innerHTML = l.length ? l.map(postCard).join('') : '<div class="empty">Belum ada postingan.</div>';
+    $('#mc').innerHTML = l.length ? l.map(postCard).join('') : empty('🗂️', 'Belum ada postingan di mapel ini.');
   });
 }
 function postCard(p) {
   const g = S.me.role !== 'siswa';
   let h = `<div class="card">
-    <div class="row" style="margin:0 0 6px">
-      <span class="tag">${E(p.tipe)}${p.mode ? ' · ' + E(p.mode) : ''}</span>
-      ${p.durasi ? `<span class="tag">⏱ ${p.durasi} mnt</span>` : ''}
-      ${p.acak === '1' ? `<span class="tag">🔀 Acak</span>` : ''}
-      ${deadlineBadge(p.deadline, !!p.mine)}
-    </div>
-    <b>${E(p.judul)}</b><br>
-    <small>${E(p.dibuat)}${p.kelas ? ' · Kelas ' + E(p.kelas.split(',').join(', ')) : ''}${p.soal.length ? ' · ' + p.soal.length + ' soal' : ''}</small>
+    <div class="fi">${tIcon(p.tipe)}<div>
+      <b>${E(p.judul)}</b>
+      <small>${E(p.dibuat)}${p.kelas ? ' · Kelas ' + E(p.kelas.split(',').join(', ')) : ''}${p.soal.length ? ' · ' + p.soal.length + ' soal' : ''}</small>
+      <div class="meta">
+        <span class="tag">${E(p.tipe)}${p.mode ? ' · ' + E(p.mode) : ''}</span>
+        ${p.durasi ? `<span class="tag">⏱ ${p.durasi} mnt</span>` : ''}
+        ${p.acak === '1' ? `<span class="tag">🔀 Acak</span>` : ''}
+        ${deadlineBadge(p.deadline, !!p.mine)}
+      </div>
+    </div></div>
     ${p.isi ? `<div class="tx">${E(p.isi)}</div>` : ''}`;
   if (p.link) { h += player(vurl(p.link)); h += `<p><a href="${E(p.link)}" target="_blank" rel="noopener">🔗 Buka tautan</a></p>`; }
   if (p.fmt === 'html') h += htmlBox(p, g);
   else if (p.file) { const a = p.file.split('|'); if (VEXT.test(a[1] || '')) h += player({ k: 'dr', id: a[0] }); h += `<p><a href="${dl(E(a[0]))}" target="_blank" rel="noopener">📎 ${E(a[1])}</a></p>`; }
   if (g) {
-    h += '<div class="row">' +
+    h += '<div class="acts">' +
       (p.soal.length ? `<button class="btn sm" onclick="cetak('${p.id}',0)">🖨 Soal</button><button class="btn sm" onclick="cetak('${p.id}',1)">🔑 Kunci</button>` : '') +
       (NL.includes(p.tipe) ? `<button class="btn sm" onclick="hasil('${p.id}')">${p.fmt === 'html' ? '📊 Nilai' : '📊 Hasil'}</button>` : '') +
       `<button class="btn sm" onclick="editPost('${p.id}')">✏️ Ubah</button><button class="btn sm dg" onclick="delPost('${p.id}')">Hapus</button></div><div id="h${p.id}"></div>`;
@@ -555,7 +608,7 @@ function postCard(p) {
         (p.mine.catatan ? `<div class="ans"><b>Catatan guru</b><div class="tx">${E(p.mine.catatan)}</div></div>` : '');
     }
     if (p.fmt !== 'html' && !(p.mine && p.tipe === 'kuis')) {
-      h += `<button class="btn pri" onclick="mulai('${p.id}')">${p.mine ? 'Kirim ulang' : p.tipe === 'kuis' ? '▶ Mulai kuis' : '✏️ Kerjakan'}</button>`;
+      h += `<button class="btn pri blk" style="margin-top:10px" onclick="mulai('${p.id}')">${p.mine ? 'Kirim ulang' : p.tipe === 'kuis' ? '▶ Mulai kuis' : '✏️ Kerjakan'}</button>`;
     }
   }
   return h + '</div>';
@@ -707,7 +760,7 @@ function drawW(first) {
       (p.mode === 'kelompok' ? `<label class="f">Nama anggota kelompok</label><input value="${E(W.ang)}" oninput="W.ang=this.value;saveDraft()">` : '');
   }
   if (n) h += `<div class="dots">${qMap.map((origIdx, dispIdx) => `<span class="${dispIdx == i ? 'cur' : ''} ${W.a[origIdx] !== '' ? 'fill' : ''}" onclick="W.i=${dispIdx};drawW()"></span>`).join('')}</div>`;
-  h += `<div class="row">${i > 0 ? '<button class="btn" onclick="W.i--;drawW()">← Kembali</button>' : ''}<div class="sp"></div>${fin ? '<button class="btn pri" onclick="sendW(false)">Kirim jawaban</button>' : '<button class="btn pri" onclick="W.i++;drawW()">' + (i == n - 1 ? 'Selesai →' : 'Lanjut →') + '</button>'}</div>`;
+  h += `<div class="row qnav">${i > 0 ? '<button class="btn" onclick="W.i--;drawW()">← Kembali</button>' : ''}<div class="sp"></div>${fin ? '<button class="btn pri" onclick="sendW(false)">Kirim jawaban</button>' : '<button class="btn pri" onclick="W.i++;drawW()">' + (i == n - 1 ? 'Selesai →' : 'Lanjut →') + '</button>'}</div>`;
   if (first) {
     modal(h);
     $('#md').dataset.lock = 1;
@@ -780,7 +833,7 @@ function tAbsen() {
     const r = await call('absenList', { mapel: S.m.id }), g = S.me.role !== 'siswa';
     D.absen = r;
     if (!g) {
-      let h = `<div class="card"><div class="row" style="margin:0"><div><b>Persentase Kehadiran Anda</b><br><small>${r.hadir} hadir dari ${r.total} pertemuan</small></div><div class="sp"></div><div class="score" style="font-size:28px">${r.pct}%</div></div><div class="prog" style="margin-top:8px"><i style="width:${r.pct}%"></i></div></div>`;
+      let h = `<div class="card"><div class="row" style="margin:0"><div><b>Persentase Kehadiran Anda</b><br><small>${r.hadir} hadir dari ${r.total} pertemuan</small></div><div class="sp"></div><div class="ring" style="--p:${Number(r.pct) || 0}"><b>${r.pct}%</b></div></div></div>`;
       h += r.items.length ? r.items.map(a => `<div class="card">
         <div class="row" style="margin:0">
           <div style="flex:1"><b>${E(a.judul)}</b><br><small>${E(a.tanggal)}${a.buka ? ' · <span class="ok">Sesi Dibuka</span>' : ' · Ditutup'}</small></div>

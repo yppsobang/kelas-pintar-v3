@@ -30,11 +30,20 @@ Browser siswa/guru (PWA + Offline Cache + Retry Queue)
    git remote add origin https://github.com/USERNAME/kelas-pintar.git
    git push -u origin main
    ```
-2. Buka **`web/js/config.js`**, lalu masukkan URL Web App Apps Script Anda:
-   ```javascript
-   window.KP_CONFIG = { API: 'https://script.google.com/macros/s/...' };
-   ```
-   Commit dan *push* perubahan tersebut ke GitHub.
-3. Di repositori GitHub Anda, buka **Settings > Pages**:
-   - **Build and deployment > Source**: Pilih **GitHub Actions**.
-4. GitHub Actions akan otomatis membangun dan men-deploy situs Anda. Tautan akses GitHub Pages akan muncul di tab Settings > Pages dalam 1-2 menit.
+2. Atur alamat backend — pilih **salah satu**:
+   - **(Disarankan)** Di GitHub: **Settings > Secrets and variables > Actions > tab Variables > New repository variable**, nama `KP_API_URL`, isi URL Web App `/exec`. Workflow akan menulis `config.js` otomatis saat deploy.
+   - Atau edit langsung **`web/js/config.js`**:
+     ```javascript
+     window.KP_CONFIG = { API: 'https://script.google.com/macros/s/.../exec' };
+     ```
+   Jika belum diisi, aplikasi tetap bisa dicoba lewat tombol **Demo Siswa / Guru / Admin**.
+3. Di repositori GitHub, buka **Settings > Pages > Build and deployment > Source**: pilih **GitHub Actions**.
+4. Setiap *push* ke `main` (atau klik **Actions > Deploy Kelas Pintar to GitHub Pages > Run workflow**) akan men-deploy situs ke:
+   `https://USERNAME.github.io/NAMA-REPO/`
+5. Buka alamat itu di HP → menu browser → **Tambahkan ke layar utama** untuk memasang sebagai aplikasi (PWA).
+
+> Akun GitHub gratis hanya bisa memakai Pages untuk repositori **publik**. `config.js` hanya berisi URL Web App (bukan rahasia), aman untuk repo publik.
+
+## Saran pengembangan & hosting
+
+Lihat [SARAN-PENGEMBANGAN.md](SARAN-PENGEMBANGAN.md) untuk daftar perbaikan, ide fitur, dan perbandingan hosting gratis untuk ±150 pengguna.

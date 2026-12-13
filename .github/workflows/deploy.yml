@@ -3,6 +3,7 @@ name: Deploy Kelas Pintar to GitHub Pages
 on:
   push:
     branches: ["main"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -22,6 +23,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Tulis config.js dari variabel repo (opsional)
+        env:
+          KP_API_URL: ${{ vars.KP_API_URL }}
+        run: |
+          if [ -n "$KP_API_URL" ]; then
+            printf "window.KP_CONFIG = { API: '%s' };\n" "$KP_API_URL" > web/js/config.js
+            echo "config.js dibuat dari variabel KP_API_URL"
+          else
+            echo "KP_API_URL kosong, memakai web/js/config.js apa adanya (Mode Demo tetap jalan)"
+          fi
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
