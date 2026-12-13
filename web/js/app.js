@@ -2,6 +2,9 @@
 /* KELAS PINTAR v3 - Frontend PWA (Netlify / Static). Backend: Google Apps Script atau Mode Demo Lokal */
 const RAW_API = (window.KP_CONFIG || {}).API || '';
 const HAS_API = !!(RAW_API && !/GANTI/.test(RAW_API));
+// Tombol Demo: tampil otomatis selama backend belum diisi. Paksa dengan KP_CONFIG.DEMO = true / false.
+const DEMO_CFG = (window.KP_CONFIG || {}).DEMO;
+const SHOW_DEMO = DEMO_CFG === true || (DEMO_CFG !== false && !HAS_API);
 const $ = s => document.querySelector(s);
 const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -175,6 +178,7 @@ function cacheKey(a, p) {
 }
 async function rawCall(a, p) {
   if (ST.demo() || (a === 'login' && p && p.demoRole) || (!HAS_API && a === 'login')) {
+    if (!SHOW_DEMO) throw new Error(HAS_API ? 'Mode Demo dinonaktifkan.' : 'Alamat backend belum diisi. Hubungi admin sekolah.');
     return window.KP_DEMO.call(a, S.tok, p);
   }
   if (!HAS_API) throw new Error('Alamat backend belum diisi. Gunakan Mode Demo atau isi web/js/config.js.');
@@ -282,6 +286,7 @@ function loadXLSX() {
 async function init() {
   renderNetBar();
   if (HAS_API) fetch(RAW_API, { mode: 'no-cors' }).catch(() => {});
+  if (S.tok && ST.demo() && !SHOW_DEMO) { ST.set(''); S.tok = ''; }
   if (S.tok) {
     try { S.me = await call('me'); }
     catch (e) { S.me = null; S.tok = ''; ST.set(''); setTimeout(() => toast('Sesi tidak bisa dimuat: ' + (e.message || e), 1), 100); }
@@ -304,14 +309,14 @@ function loginView() {
       <div id="f1"><label class="f">NISN</label><input id="nisn" inputmode="numeric" autocomplete="off" placeholder="Contoh: 0011223344"><label class="f">Tanggal lahir</label><input id="lhr" type="date"></div>
       <div id="f2" hidden><label class="f">Username</label><input id="usr" autocapitalize="none" autocomplete="username" placeholder="Username guru/admin"><label class="f">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="••••••"></div>
       <button class="btn pri blk" style="min-height:50px;font-size:15px" onclick="doLogin()">Masuk →</button>
-      <div class="demo-box">
+      ${SHOW_DEMO ? `<div class="demo-box">
         <small style="display:block;margin-bottom:10px;text-align:center">${HAS_API ? 'Ingin mencoba tanpa akun sekolah?' : 'Backend belum diset — coba Mode Demo lokal:'}</small>
         <div class="demo-grid">
           <button onclick="demoLogin('siswa')"><i>🧑‍🎓</i>Demo Siswa</button>
           <button onclick="demoLogin('guru')"><i>👩‍🏫</i>Demo Guru</button>
           <button onclick="demoLogin('admin')"><i>🛠️</i>Demo Admin</button>
         </div>
-      </div>
+      </div>` : (HAS_API ? '' : '<div class="note" style="margin:14px 0 0">⚠ Alamat backend belum diisi. Hubungi admin sekolah.</div>')}
     </div></div>
     <div class="feat"><span>📝 Kuis CBT</span><span>📋 Absensi</span><span>💬 Diskusi</span><span>📈 Analitik</span><span>📶 Bisa offline</span></div>
   </div>`;

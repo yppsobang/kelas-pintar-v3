@@ -34,6 +34,7 @@ File yang terlibat:
 5. Sambungkan backend: **Workers & Pages → kelas-pintar → Settings → Variables and Secrets → Add**
    - Type: **Text**, Name: `KP_API_URL`, Value: URL Web App Apps Script (berakhiran `/exec`).
    - Simpan. Perubahan langsung berlaku tanpa deploy ulang.
+   - Tombol **Demo** di halaman login otomatis hilang setelah `KP_API_URL` diisi. Untuk memaksa, tambahkan variabel `KP_DEMO` = `false` (sembunyi) atau `true` (tampil).
 
 Setiap *push* ke `main` akan otomatis men-deploy ulang.
 

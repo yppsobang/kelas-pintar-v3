@@ -37,6 +37,7 @@ Browser siswa/guru (PWA + Offline Cache + Retry Queue)
      window.KP_CONFIG = { API: 'https://script.google.com/macros/s/.../exec' };
      ```
    Jika belum diisi, aplikasi tetap bisa dicoba lewat tombol **Demo Siswa / Guru / Admin**.
+   Tombol Demo **otomatis hilang** begitu alamat backend diisi. Untuk mengaturnya manual, tambahkan variabel repo `KP_DEMO` = `false` (selalu sembunyi) atau `true` (selalu tampil), atau tulis `DEMO: false` di `config.js`.
 3. Di repositori GitHub, buka **Settings > Pages > Build and deployment > Source**: pilih **GitHub Actions**.
 4. Setiap *push* ke `main` (atau klik **Actions > Deploy Kelas Pintar to GitHub Pages > Run workflow**) akan men-deploy situs ke:
    `https://USERNAME.github.io/NAMA-REPO/`

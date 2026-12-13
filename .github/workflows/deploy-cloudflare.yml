@@ -20,9 +20,9 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           KP_API_URL: ${{ vars.KP_API_URL }}
+          KP_DEMO: ${{ vars.KP_DEMO }}
         run: |
-          if [ -n "$KP_API_URL" ]; then
-            npx --yes wrangler@4 deploy --var "KP_API_URL:$KP_API_URL"
-          else
-            npx --yes wrangler@4 deploy
-          fi
+          ARGS=""
+          [ -n "$KP_API_URL" ] && ARGS="$ARGS --var KP_API_URL:$KP_API_URL"
+          [ -n "$KP_DEMO" ] && ARGS="$ARGS --var KP_DEMO:$KP_DEMO"
+          npx --yes wrangler@4 deploy $ARGS

@@ -27,12 +27,17 @@ jobs:
       - name: Tulis config.js dari variabel repo (opsional)
         env:
           KP_API_URL: ${{ vars.KP_API_URL }}
+          KP_DEMO: ${{ vars.KP_DEMO }}
         run: |
-          if [ -n "$KP_API_URL" ]; then
-            printf "window.KP_CONFIG = { API: '%s' };\n" "$KP_API_URL" > web/js/config.js
-            echo "config.js dibuat dari variabel KP_API_URL"
+          if [ -n "$KP_API_URL" ] || [ -n "$KP_DEMO" ]; then
+            {
+              printf "window.KP_CONFIG = { API: '%s'" "$KP_API_URL"
+              case "$KP_DEMO" in true|false) printf ", DEMO: %s" "$KP_DEMO" ;; esac
+              printf " };\n"
+            } > web/js/config.js
+            echo "config.js dibuat dari variabel repo:"; cat web/js/config.js
           else
-            echo "KP_API_URL kosong, memakai web/js/config.js apa adanya (Mode Demo tetap jalan)"
+            echo "Variabel kosong, memakai web/js/config.js apa adanya"
           fi
 
       - name: Setup Pages
